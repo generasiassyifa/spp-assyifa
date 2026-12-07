@@ -24,16 +24,19 @@ jobs:
       - name: Ambil kode
         uses: actions/checkout@v4
 
-      - name: Buat config.js dari Secrets
+      - name: Buat config.js dari Secrets (atau pakai config.js di repository)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "::error::Secrets SUPABASE_URL dan SUPABASE_ANON_KEY belum diisi. Buka Settings > Secrets and variables > Actions."
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
+            printf "window.APP_CONFIG = { SUPABASE_URL: '%s', SUPABASE_ANON_KEY: '%s' };\n" "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > config.js
+          elif [ -f config.js ] && ! grep -q "xxxxxxxx" config.js; then
+            echo "Memakai config.js yang ada di repository."
+          else
+            echo "::error::Isi Secrets SUPABASE_URL dan SUPABASE_ANON_KEY (Settings > Secrets and variables > Actions), atau buat file config.js dari config.example.js."
             exit 1
           fi
-          printf "window.APP_CONFIG = { SUPABASE_URL: '%s', SUPABASE_ANON_KEY: '%s' };\n" "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > config.js
 
       - name: Siapkan file situs
         run: |

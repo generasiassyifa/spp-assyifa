@@ -1,5 +1,3 @@
-# Dibuat otomatis oleh GitHub Actions dari Secrets
-config.js
 .DS_Store
 Thumbs.db
 node_modules/

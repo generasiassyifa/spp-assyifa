@@ -21,13 +21,20 @@ jobs:
   ketuk:
     runs-on: ubuntu-latest
     steps:
+      - name: Ambil config.js (cadangan jika Secrets kosong)
+        uses: actions/checkout@v4
+
       - name: Ketuk database Supabase (ping)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
+          if { [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; } && [ -f config.js ]; then
+            SUPABASE_URL=$(sed -n "s/.*SUPABASE_URL: *'\([^']*\)'.*/\1/p" config.js | head -1)
+            SUPABASE_ANON_KEY=$(sed -n "s/.*SUPABASE_ANON_KEY: *'\([^']*\)'.*/\1/p" config.js | head -1)
+          fi
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "::error::Secrets SUPABASE_URL dan SUPABASE_ANON_KEY belum diisi."
+            echo "::error::Secrets SUPABASE_URL dan SUPABASE_ANON_KEY belum diisi (dan config.js tidak ada)."
             exit 1
           fi
           URL="${SUPABASE_URL%/}/rest/v1/rpc/ping"
