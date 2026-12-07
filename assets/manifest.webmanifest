@@ -1,13 +1,13 @@
 {
-  "name": "Aplikasi SPP Sekolah",
-  "short_name": "SPP Sekolah",
-  "description": "Sistem pencatatan SPP sekolah",
+  "name": "SPP Yayasan Bina Generasi Assyifa",
+  "short_name": "SPP Assyifa",
+  "description": "Sistem pencatatan SPP Yayasan Bina Generasi Assyifa",
   "start_url": "../",
   "scope": "../",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#1D4289",
+  "theme_color": "#46A1E4",
   "lang": "id",
   "icons": [
     {
