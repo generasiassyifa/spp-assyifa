@@ -3,7 +3,7 @@
 // langsung tampil dengan logo dan warna sekolah.
 import { state } from './state.js';
 
-export const LOGO_BAWAAN = 'assets/logo.png';
+export const LOGO_BAWAAN = 'assets/logo.png?v=2';
 const KUNCI_CACHE = 'spp-identitas';
 
 export const TEMA_BAWAAN = { warna_tema: '#1D4289', warna_aksen: '#F0A229' };
@@ -99,7 +99,7 @@ export function terapkanIdentitas(p, simpan = true) {
   terapkanTema(p.warna_tema, p.warna_aksen);
   if (p.nama_singkat && !identitasBelumDiisi(p)) document.title = `SPP ${p.nama_singkat}`;
   const ikon = document.querySelector('link[rel=icon]');
-  if (ikon) ikon.href = p.logo || 'assets/favicon.png';
+  if (ikon) ikon.href = p.logo || 'assets/favicon.png?v=2';
   document.querySelectorAll('img[data-logo]').forEach((img) => { img.src = p.logo || LOGO_BAWAAN; });
   if (simpan) {
     simpanCache({
