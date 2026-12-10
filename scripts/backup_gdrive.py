@@ -177,11 +177,30 @@ def drive(token, path, params=None, **kw):
     return minta(url, headers=h, **kw)
 
 
-def cari_folder(token, nama):
+def bersih_nama(t):
+    """Buang tanda kutip & karakter yang tidak cocok untuk nama file/folder."""
+    import re
+    t = re.sub(r'["\u201c\u201d\u2018\u2019\'`/\\:*?<>|]', '', t)
+    return re.sub(r'\s+', ' ', t).strip() or 'Sekolah'
+
+
+def _cari(token, nama):
     q = f"name = '{nama.replace(chr(39), chr(92) + chr(39))}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
     r = drive(token, 'files', {'q': q, 'fields': 'files(id,name)', 'spaces': 'drive'})
-    if r['files']:
-        return r['files'][0]['id']
+    return r['files'][0]['id'] if r['files'] else None
+
+
+def cari_folder(token, nama, nama_lama=None):
+    fid = _cari(token, nama)
+    if fid:
+        return fid
+    if nama_lama and nama_lama != nama:
+        fid = _cari(token, nama_lama)
+        if fid:  # folder lama bernama dengan tanda kutip: ganti namanya
+            drive(token, f'files/{fid}', {'fields': 'id'}, data=json.dumps({'name': nama}).encode(),
+                  headers={'Content-Type': 'application/json'}, method='PATCH')
+            print(f'Nama folder dirapikan menjadi: {nama}')
+            return fid
     r = drive(token, 'files', {'fields': 'id'}, data=json.dumps(
         {'name': nama, 'mimeType': 'application/vnd.google-apps.folder'}).encode(),
         headers={'Content-Type': 'application/json'}, method='POST')
@@ -214,7 +233,8 @@ def bersihkan(token, folder, hari):
 def main():
     data = ambil_data()
     p = (data.get('pengaturan') or [{}])[0]
-    nama = (p.get('nama_singkat') or 'Sekolah').strip()
+    nama_asli = (p.get('nama_singkat') or 'Sekolah').strip()
+    nama = bersih_nama(nama_asli)
     cap = dt.datetime.now(WITA).strftime('%Y-%m-%d %H.%M')
     dasar = f'Backup SPP {nama} {cap}'.replace('/', '-')
     os.makedirs('backup', exist_ok=True)
@@ -227,7 +247,7 @@ def main():
         print('BACKUP_LOKAL=1: file hanya disimpan di folder backup/.')
         return
     token = token_drive()
-    folder = cari_folder(token, os.environ.get('GDRIVE_FOLDER') or f'Backup SPP {nama}')
+    folder = cari_folder(token, os.environ.get('GDRIVE_FOLDER') or f'Backup SPP {nama}', f'Backup SPP {nama_asli}')
     kb = unggah(token, folder, f_xlsx, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     kb += unggah(token, folder, f_json, 'application/json')
     bersihkan(token, folder, int(os.environ.get('BACKUP_SIMPAN_HARI') or 180))
